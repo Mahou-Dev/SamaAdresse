@@ -44,7 +44,7 @@ public class SecurityConfig {
             "script-src 'self'; " +
             "style-src 'self' 'unsafe-inline'; " +
             "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org; " +
-            "connect-src 'self'; " +
+            "connect-src 'self' https://*.tile.openstreetmap.org https://tile.openstreetmap.org; " +
             "worker-src 'self'; " +
             "manifest-src 'self'; " +
             "frame-ancestors 'none'";
@@ -54,7 +54,7 @@ public class SecurityConfig {
             "script-src 'self'; " +
             "style-src 'self' 'unsafe-inline'; " +
             "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org; " +
-            "connect-src 'self'; " +
+            "connect-src 'self' https://*.tile.openstreetmap.org https://tile.openstreetmap.org; " +
             "worker-src 'self'; " +
             "manifest-src 'self'; " +
             "base-uri 'self'; " +

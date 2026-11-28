@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { SESSION_KEY } from '../auth/AuthProvider'
+import { BaseMap } from '../components/map/BaseMap'
 import type { AdminActionItem, DirectoryItem, OwnerAddress, PublicAddress } from '../lib/api'
 
 const api = vi.hoisted(() => ({
@@ -275,5 +276,12 @@ describe('remédiation frontend — pages publiques, carte, compte et administra
   it('affiche la page 404 pour une route inconnue', async () => {
     visit('/cette-route-nexiste-pas')
     expect(await screen.findByRole('heading', { name: /Page introuvable/i })).toBeInTheDocument()
+  })
+
+  it('BaseMap rend le conteneur Leaflet avec classes de layout non recouvrant', () => {
+    render(<BaseMap label="Carte test" center={[12.5738, -16.265]} zoom={16} />)
+    const region = screen.getByRole('region', { name: 'Carte test' })
+    expect(region).toHaveClass('map-canvas')
+    expect(region.querySelector('.map-canvas__leaflet')).toBeInTheDocument()
   })
 })

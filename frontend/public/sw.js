@@ -76,12 +76,16 @@ async function tile(request) {
   const cache = await caches.open(TILES)
   const cached = await cache.match(request.url, { ignoreVary: true })
   if (cached) return cached
-  const response = await fetch(request)
-  if (response.ok || response.type === 'opaque') {
-    await cache.put(request.url, response.clone())
-    await trim(TILES, MAX_TILES)
+  try {
+    const response = await fetch(request)
+    if (response.ok || response.type === 'opaque') {
+      await cache.put(request.url, response.clone())
+      await trim(TILES, MAX_TILES)
+    }
+    return response
+  } catch {
+    return Response.error()
   }
-  return response
 }
 
 /** Application : réseau d'abord pour la page (mises à jour), cache d'abord pour les fichiers versionnés. */

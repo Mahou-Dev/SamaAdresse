@@ -1,6 +1,6 @@
 import 'leaflet/dist/leaflet.css'
-import { useState, type ReactNode } from 'react'
-import { MapContainer, TileLayer } from 'react-leaflet'
+import { useEffect, useState, type ReactNode } from 'react'
+import { MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { SENEGAL_CENTER } from '../../lib/geo'
 
 const TILE_URL =
@@ -17,6 +17,14 @@ interface BaseMapProps {
   children?: ReactNode
 }
 
+function InvalidateOnNotice({ tileError }: { tileError: boolean }) {
+  const map = useMap()
+  useEffect(() => {
+    map.invalidateSize()
+  }, [map, tileError])
+  return null
+}
+
 /**
  * Carte Leaflet avec tuiles configurables via VITE_TILE_URL / VITE_TILE_ATTRIBUTION
  * (OpenStreetMap par défaut) et détection explicite des erreurs de chargement de tuiles.
@@ -26,6 +34,11 @@ export function BaseMap({ center = SENEGAL_CENTER, zoom = 6, interactive = true,
 
   return (
     <div className="map-canvas" role="region" aria-label={label}>
+      {tileError && (
+        <p className="map-tile-notice" role="status">
+          Fond de carte partiellement indisponible (connexion lente ou hors ligne) ; les marqueurs restent exacts.
+        </p>
+      )}
       <MapContainer
         center={center}
         zoom={zoom}
@@ -37,6 +50,7 @@ export function BaseMap({ center = SENEGAL_CENTER, zoom = 6, interactive = true,
         keyboard={interactive}
         className="map-canvas__leaflet"
       >
+        <InvalidateOnNotice tileError={tileError} />
         <TileLayer
           url={TILE_URL}
           attribution={TILE_ATTRIBUTION}
@@ -48,11 +62,6 @@ export function BaseMap({ center = SENEGAL_CENTER, zoom = 6, interactive = true,
         />
         {children}
       </MapContainer>
-      {tileError && (
-        <p className="map-tile-notice" role="status">
-          Fond de carte partiellement indisponible (connexion lente ou hors ligne) ; les marqueurs restent exacts.
-        </p>
-      )}
     </div>
   )
 }

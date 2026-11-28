@@ -353,12 +353,18 @@ class AuditRemediationBackendTest {
     @DisplayName("P2-03 + P3-02 + SEC-02/SEC-07 : Endpoints /health/ready, /admin/actions, /admin/addresses, CSP enforcing et 401 JSON sûr")
     @WithMockUser(username = "admin@samaadresse.sn", roles = {"ADMIN"})
     void endpointsSecurityHeadersReadinessAndAdminAudit() throws Exception {
-        // Readiness OK
+        // Readiness OK + CSP autorisant fetch() des tuiles OSM depuis le Service Worker (sw.js)
         mockMvc.perform(get("/api/health/ready"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy", SecurityConfig.CSP_ENFORCING_VALUE))
+                .andExpect(header().string("Content-Security-Policy", org.hamcrest.Matchers.containsString("connect-src 'self' https://*.tile.openstreetmap.org https://tile.openstreetmap.org")))
+                .andExpect(header().string("Content-Security-Policy-Report-Only", org.hamcrest.Matchers.containsString("connect-src 'self' https://*.tile.openstreetmap.org https://tile.openstreetmap.org")))
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.database").value("UP"));
+
+        mockMvc.perform(get("/sw.js"))
+                .andExpect(header().string("Cache-Control", "no-cache"))
+                .andExpect(header().string("Content-Security-Policy", SecurityConfig.CSP_ENFORCING_VALUE));
 
         // Readiness DOWN sans DataSource
         HealthController brokenHealth = new HealthController(null);

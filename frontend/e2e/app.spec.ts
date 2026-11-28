@@ -30,6 +30,19 @@ test.describe('SamaAdresse E2E — Nouveau Frontend connecté au Backend Spring 
       .poll(async () => facadeImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
       .toBe(true)
 
+    // Carte Leaflet visible avec dimensions non nulles et CSP backend autorisant les tuiles OSM sous Service Worker
+    const mapBox = await page.locator('.leaflet-container').boundingBox()
+    expect(mapBox).not.toBeNull()
+    expect((mapBox?.width ?? 0) > 200 && (mapBox?.height ?? 0) > 150).toBe(true)
+    const healthResp = await page.request.get('/api/health')
+    expect(healthResp.headers()['content-security-policy'] || '').toContain('connect-src \'self\' https://*.tile.openstreetmap.org https://tile.openstreetmap.org')
+    const swResp = await page.request.get('/sw.js')
+    expect(swResp.status()).toBe(200)
+    const swCsp = swResp.headers()['content-security-policy']
+    if (swCsp) {
+      expect(swCsp).toContain('connect-src \'self\' https://*.tile.openstreetmap.org https://tile.openstreetmap.org')
+    }
+
     // Page partage QR code
     await page.getByRole('link', { name: /QR code/ }).click()
     await expect(page).toHaveURL(/\/a\/ZIG-KBG-4271\/partage$/)
